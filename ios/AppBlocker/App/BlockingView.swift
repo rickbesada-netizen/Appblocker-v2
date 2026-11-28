@@ -44,7 +44,7 @@ struct BlockingView: View {
                     }
                 } header: { Text("Block lists") }
             }
-            .navigationTitle("AppBlocker")
+            .navigationTitle("StrictBlocker")
             .sheet(item: $editing) { list in
                 BlockListEditView(list: list)
             }

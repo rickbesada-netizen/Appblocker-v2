@@ -16,7 +16,7 @@ import java.net.URL
  */
 object Updater {
     private const val BASE =
-        "https://github.com/rickbesada-netizen/Appblocker-v2/releases/download/latest"
+        "https://github.com/rickbesada-netizen/StrictBlocker/releases/download/latest"
 
     data class Result(val current: Int, val latest: Int, val available: Boolean)
 

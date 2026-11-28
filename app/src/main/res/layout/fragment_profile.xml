@@ -693,7 +693,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Make AppBlocker unremovable while locked"
+                    android:text="Make StrictBlocker unremovable while locked"
                     android:textColor="@color/text_primary"
                     android:textSize="15sp"
                     android:textStyle="bold" />

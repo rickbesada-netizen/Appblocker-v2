@@ -31,7 +31,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
         android:gravity="center"
-        android:text="Your phone just restarted. AppBlocker is switching your blocks back on - this only takes a moment."
+        android:text="Your phone just restarted. StrictBlocker is switching your blocks back on - this only takes a moment."
         android:textColor="#9A9AA8"
         android:textSize="15sp" />
 

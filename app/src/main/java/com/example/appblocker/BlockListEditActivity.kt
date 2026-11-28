@@ -375,7 +375,7 @@ class BlockListEditActivity : AppCompatActivity() {
             if (isChecked && !PermissionUtils.hasNotificationAccess(this)) {
                 AlertDialog.Builder(this)
                     .setTitle("Allow notification access")
-                    .setMessage("To silence notifications from blocked apps, turn on AppBlocker under Notification access on the next screen.")
+                    .setMessage("To silence notifications from blocked apps, turn on StrictBlocker under Notification access on the next screen.")
                     .setPositiveButton("Open settings") { _, _ ->
                         startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
                     }

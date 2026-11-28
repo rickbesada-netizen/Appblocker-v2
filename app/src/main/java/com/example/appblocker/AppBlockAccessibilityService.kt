@@ -76,7 +76,7 @@ class AppBlockAccessibilityService : AccessibilityService() {
             "delete all data", "format phone"
         )
 
-        // Text that identifies the Device admin apps screen (where AppBlocker's
+        // Text that identifies the Device admin apps screen (where StrictBlocker's
         // admin could be deactivated to allow uninstalling).
         private val DEVICE_ADMIN_WORDS = listOf(
             "device admin apps", "device admin app", "device administrators",
@@ -86,7 +86,7 @@ class AppBlockAccessibilityService : AccessibilityService() {
 
         // The system "install / uninstall this app?" screens. Installing or
         // removing ANY app goes through these, so they must stay usable - we only
-        // ever close them when the screen names AppBlocker itself (its own
+        // ever close them when the screen names StrictBlocker itself (its own
         // uninstall), handled in checkTamper.
         private val INSTALLER_PACKAGES = setOf(
             "com.android.packageinstaller", "com.google.android.packageinstaller",
@@ -94,7 +94,7 @@ class AppBlockAccessibilityService : AccessibilityService() {
             "com.oplus.packageinstaller", "com.coloros.packageinstaller", "com.vivo.packageinstaller"
         )
 
-        // Apps where AppBlocker could be force-stopped, uninstalled or have
+        // Apps where StrictBlocker could be force-stopped, uninstalled or have
         // its permissions removed.
         private val TAMPER_PACKAGES = setOf(
             "com.android.settings", "com.samsung.android.settings", "com.miui.securitycenter",
@@ -369,7 +369,7 @@ class AppBlockAccessibilityService : AccessibilityService() {
     }
 
     // Strict Mode: any Settings / permission / uninstall screen that shows
-    // AppBlocker (App info, Accessibility toggle, display-over-apps, notification
+    // StrictBlocker (App info, Accessibility toggle, display-over-apps, notification
     // access, uninstall prompt) is closed immediately.
     // Ratchet rule: if the overlay permission is OFF, these screens stay open so
     // it can be turned back ON.
@@ -382,11 +382,11 @@ class AppBlockAccessibilityService : AccessibilityService() {
         if (root.packageName?.toString() != pkg) return
         if (isSystemAllowed(pkg)) return
         val label = getString(R.string.app_name)
-        // Any of AppBlocker's own permission / info screens name the app on
+        // Any of StrictBlocker's own permission / info screens name the app on
         // screen: App info, the Accessibility toggle, Appear-on-top / display
         // over other apps, and Notification access. Blocking whenever the app's
         // name shows on a Settings screen covers all of them, so none can be
-        // used to switch AppBlocker off or uninstall it.
+        // used to switch StrictBlocker off or uninstall it.
         val namesApp = try {
             root.findAccessibilityNodeInfosByText(label).isNotEmpty() ||
                 root.findAccessibilityNodeInfosByText(packageName).isNotEmpty()
@@ -395,9 +395,9 @@ class AppBlockAccessibilityService : AccessibilityService() {
         }
         // On a permission DETAIL screen the app name plus a permission keyword
         // is a strong signal; on a big permission LIST the name alone is enough
-        // because the only reason it appears is AppBlocker's own row.
+        // because the only reason it appears is StrictBlocker's own row.
         if (namesApp) {
-            kickOut("AppBlocker's settings are locked by Strict Mode")
+            kickOut("StrictBlocker's settings are locked by Strict Mode")
             return
         }
         // The reset / device-admin wording checks are for Settings screens only.
@@ -530,8 +530,8 @@ class AppBlockAccessibilityService : AccessibilityService() {
         if (pkg == packageName) return
         if (isSystemAllowed(pkg)) return
         // Installing or uninstalling another app must never be interrupted.
-        // (AppBlocker's own uninstall is still caught in checkTamper, because
-        // that screen shows the AppBlocker name.)
+        // (StrictBlocker's own uninstall is still caught in checkTamper, because
+        // that screen shows the StrictBlocker name.)
         if (pkg in INSTALLER_PACKAGES) { BlockOverlayManager.hide(context); return }
 
         val decision = BlockEngine.decisionForApp(context, pkg)

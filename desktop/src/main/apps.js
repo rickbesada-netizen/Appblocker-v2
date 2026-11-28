@@ -59,6 +59,7 @@ const WIN_ESSENTIALS = new Set([
   'services.exe', 'lsass.exe', 'svchost.exe', 'smss.exe', 'conhost.exe', 'dllhost.exe', 'taskmgr.exe',
   'lockapp.exe', 'logonui.exe', 'userinit.exe', 'spoolsv.exe', 'audiodg.exe', 'wmiprvse.exe',
   'backgroundtaskhost.exe', 'securityhealthsystray.exe', 'msedgewebview2.exe',
+  'strictblocker.exe', 'strictblocker-helper.exe',
   'appblocker.exe', 'appblocker-helper.exe', 'node.exe', 'electron.exe',
   // Trickster (antidetect browser) force-loads the same AppBlocker extension and
   // enforces the allow-list itself, so the app allow-list never closes it.
@@ -66,7 +67,7 @@ const WIN_ESSENTIALS = new Set([
 ]);
 const MAC_ESSENTIALS = new Set([
   'finder', 'dock', 'systemuiserver', 'windowserver', 'loginwindow', 'controlcenter', 'notificationcenter',
-  'spotlight', 'coreservicesuiagent', 'universalcontrol', 'appblocker', 'electron'
+  'spotlight', 'coreservicesuiagent', 'universalcontrol', 'strictblocker', 'appblocker', 'electron'
 ]);
 
 // App allow-list: close every running app EXCEPT the allowed ones (and the

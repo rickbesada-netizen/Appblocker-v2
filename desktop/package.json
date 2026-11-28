@@ -1,6 +1,6 @@
 {
   "name": "appblocker-desktop",
-  "productName": "AppBlocker",
+  "productName": "StrictBlocker",
   "version": "1.7.0",
   "description": "Block distracting apps and websites on Windows and macOS.",
   "main": "src/main/main.js",
@@ -22,7 +22,7 @@
   },
   "build": {
     "appId": "com.activeviewpoint.appblocker",
-    "productName": "AppBlocker",
+    "productName": "StrictBlocker",
     "copyright": "Copyright © 2026 Active Viewpoint",
     "asar": false,
     "files": [
@@ -49,9 +49,9 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "AppBlocker",
+      "shortcutName": "StrictBlocker",
       "menuCategory": false,
-      "uninstallDisplayName": "AppBlocker",
+      "uninstallDisplayName": "StrictBlocker",
       "installerIcon": "build/icon.ico",
       "uninstallerIcon": "build/icon.ico",
       "installerHeaderIcon": "build/icon.ico",

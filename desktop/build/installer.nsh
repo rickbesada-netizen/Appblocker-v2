@@ -1,4 +1,4 @@
-; Custom NSIS hooks for AppBlocker (electron-builder).
+; Custom NSIS hooks for StrictBlocker (electron-builder).
 ; Runs during the (elevated, per-machine) install/uninstall.
 
 !macro customInstall
@@ -6,7 +6,7 @@
   FileOpen $0 "$INSTDIR\resources\app\src\helper\run-helper.cmd" w
   FileWrite $0 "@echo off$\r$\n"
   FileWrite $0 "set ELECTRON_RUN_AS_NODE=1$\r$\n"
-  FileWrite $0 '"$INSTDIR\AppBlocker.exe" "$INSTDIR\resources\app\src\helper\helper.js"$\r$\n'
+  FileWrite $0 '"$INSTDIR\StrictBlocker.exe" "$INSTDIR\resources\app\src\helper\helper.js"$\r$\n'
   FileClose $0
 
   ; Register + start the SYSTEM helper (hosts/DNS enforcement + Safe-Mode lock +
@@ -20,7 +20,7 @@
   nsExec::Exec 'powershell -NoProfile -ExecutionPolicy Bypass -File "$INSTDIR\resources\app\src\helper\is-locked.ps1"'
   Pop $0
   StrCmp $0 "1" 0 +4
-    MessageBox MB_OK "AppBlocker is in Strict Mode and can't be uninstalled right now. It can be removed during your weekly buffer window, when Strict Mode turns off."
+    MessageBox MB_OK "StrictBlocker is in Strict Mode and can't be uninstalled right now. It can be removed during your weekly buffer window, when Strict Mode turns off."
     Abort
     Goto done
   done:

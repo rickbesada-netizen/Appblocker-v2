@@ -95,7 +95,7 @@ object StartupGuard {
             // Blocking can't start - say so rather than locking the phone forever.
             v.findViewById<TextView>(R.id.guardTitle).text = "Blocking isn't running"
             v.findViewById<TextView>(R.id.guardText).text =
-                "AppBlocker's Accessibility access is off, so your blocks can't work. Turn it back on to continue."
+                "StrictBlocker's Accessibility access is off, so your blocks can't work. Turn it back on to continue."
             v.findViewById<TextView>(R.id.guardCountdown).visibility = View.GONE
             v.findViewById<ProgressBar>(R.id.guardProgress).visibility = View.GONE
             v.findViewById<Button>(R.id.guardSettingsButton).visibility = View.VISIBLE

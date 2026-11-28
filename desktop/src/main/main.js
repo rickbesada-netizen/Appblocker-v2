@@ -174,7 +174,7 @@ function applyWebPolicy() { ensureExtension(); }
 function createWindow() {
   win = new BrowserWindow({
     width: 980, height: 740, minWidth: 820, minHeight: 580,
-    backgroundColor: '#0A0A12', title: 'AppBlocker',
+    backgroundColor: '#0A0A12', title: 'StrictBlocker',
     icon: path.join(__dirname, '..', '..', 'build',
       process.platform === 'win32' ? 'icon.ico' : 'icon.png'),
     webPreferences: {
@@ -203,9 +203,9 @@ function buildTray() {
     path.join(__dirname, '..', '..', 'build', process.platform === 'win32' ? 'tray.png' : 'trayTemplate.png')
   );
   tray = new Tray(img.isEmpty() ? nativeImage.createEmpty() : img);
-  tray.setToolTip('AppBlocker');
+  tray.setToolTip('StrictBlocker');
   tray.setContextMenu(Menu.buildFromTemplate([
-    { label: 'Open AppBlocker', click: () => showWindow() },
+    { label: 'Open StrictBlocker', click: () => showWindow() },
     { type: 'separator' },
     {
       label: 'Quit',
@@ -564,13 +564,13 @@ if (gotLock) app.whenReady().then(() => {
   // Compares the build number stamped at build time against version.json on the
   // "windows-latest" release. Installing is BLOCKED while any lock is on, so the
   // updater can never be used to swap in a tampered build to bypass Strict Mode.
-  const UPDATE_BASE = 'https://github.com/rickbesada-netizen/Appblocker-v2/releases/download/windows-latest';
+  const UPDATE_BASE = 'https://github.com/rickbesada-netizen/StrictBlocker/releases/download/windows-latest';
   const currentBuildInfo = () => {
     try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'build-info.json'), 'utf8')); }
     catch (e) { return { build: 0, version: app.getVersion() }; }
   };
   const httpsGet = (url, redirects = 0) => new Promise((resolve, reject) => {
-    https.get(url, { headers: { 'User-Agent': 'AppBlocker' } }, (res) => {
+    https.get(url, { headers: { 'User-Agent': 'StrictBlocker' } }, (res) => {
       if ([301, 302, 303, 307, 308].includes(res.statusCode) && res.headers.location && redirects < 6) {
         res.resume(); return resolve(httpsGet(res.headers.location, redirects + 1));
       }
@@ -579,7 +579,7 @@ if (gotLock) app.whenReady().then(() => {
     }).on('error', reject);
   });
   const downloadTo = (url, dest, redirects = 0) => new Promise((resolve, reject) => {
-    https.get(url, { headers: { 'User-Agent': 'AppBlocker' } }, (res) => {
+    https.get(url, { headers: { 'User-Agent': 'StrictBlocker' } }, (res) => {
       if ([301, 302, 303, 307, 308].includes(res.statusCode) && res.headers.location && redirects < 6) {
         res.resume(); return resolve(downloadTo(res.headers.location, dest, redirects + 1));
       }

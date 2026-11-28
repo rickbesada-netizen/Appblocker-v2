@@ -71,7 +71,7 @@ function applyDomains(domains) {
     }
   }
   const hint = (lastErr && lastErr.code === 'EBUSY')
-    ? 'hosts file is locked (close other AppBlocker copies, or allow this app in your antivirus): '
+    ? 'hosts file is locked (close other StrictBlocker copies, or allow this app in your antivirus): '
     : 'need admin: ';
   return { ok: false, error: 'Cannot write hosts file (' + hint + (lastErr ? lastErr.message : 'unknown') + ')' };
 }

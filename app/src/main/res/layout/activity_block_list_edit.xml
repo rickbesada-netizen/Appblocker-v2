@@ -319,7 +319,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:text="Allow mode never blocks your home screen, phone, keyboard, Settings or AppBlocker."
+                        android:text="Allow mode never blocks your home screen, phone, keyboard, Settings or StrictBlocker."
                         android:textColor="@color/text_disabled"
                         android:textSize="12sp" />
 

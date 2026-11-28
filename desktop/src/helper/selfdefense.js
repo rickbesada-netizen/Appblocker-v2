@@ -16,7 +16,17 @@ function anyLockOn(cfg) {
 }
 
 const SCRIPTS = path.join(__dirname, 'scripts');
-const INSTALL_DIR = path.join(process.env['ProgramFiles'] || 'C:\\Program Files', 'AppBlocker');
+// Derive the install dir from where the helper actually runs
+// ($INSTDIR\resources\app\src\helper -> $INSTDIR), so it's correct no matter
+// what the install folder is named (AppBlocker or StrictBlocker). Falls back to
+// the legacy Program Files\AppBlocker path if resolution ever fails.
+const INSTALL_DIR = (() => {
+  try {
+    const root = path.resolve(__dirname, '..', '..', '..', '..');
+    if (root && root.length > 3) return root;
+  } catch (e) {}
+  return path.join(process.env['ProgramFiles'] || 'C:\\Program Files', 'AppBlocker');
+})();
 
 function ps(script, args = []) {
   return new Promise(resolve => {

@@ -103,12 +103,12 @@ class BlockingFragment : Fragment() {
         when {
             !PermissionUtils.hasAccessibilityPermission(context) -> {
                 card.visibility = View.VISIBLE
-                text.text = "Step 1 of 2: turn on AppBlocker under Accessibility so it can see which app or website is open."
+                text.text = "Step 1 of 2: turn on StrictBlocker under Accessibility so it can see which app or website is open."
                 button.text = "Open Accessibility settings"
             }
             !PermissionUtils.hasOverlayPermission(context) -> {
                 card.visibility = View.VISIBLE
-                text.text = "Step 2 of 2: allow AppBlocker to display over other apps so it can show the block screen."
+                text.text = "Step 2 of 2: allow StrictBlocker to display over other apps so it can show the block screen."
                 button.text = "Allow display over apps"
             }
             else -> card.visibility = View.GONE

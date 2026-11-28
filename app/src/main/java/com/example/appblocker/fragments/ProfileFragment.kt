@@ -150,7 +150,7 @@ class ProfileFragment : Fragment() {
                 AlertDialog.Builder(context)
                     .setTitle("Device lock is active")
                     .setMessage(
-                        "While Strict Mode is on, Android blocks AppBlocker's Uninstall, " +
+                        "While Strict Mode is on, Android blocks StrictBlocker's Uninstall, " +
                             "factory reset and Safe Mode.\n\nTurn Strict Mode off first if you " +
                             "ever need to remove the lock."
                     )
@@ -159,7 +159,7 @@ class ProfileFragment : Fragment() {
             else -> AlertDialog.Builder(context)
                 .setTitle("Remove device lock?")
                 .setMessage(
-                    "This gives up AppBlocker's device-owner protection. Uninstall and " +
+                    "This gives up StrictBlocker's device-owner protection. Uninstall and " +
                         "factory reset will work normally again. You'd need to redo the one-time " +
                         "USB setup to re-enable it."
                 )
@@ -190,7 +190,7 @@ class ProfileFragment : Fragment() {
                 "4. Plug the phone into the computer and accept the \"Allow USB debugging\" prompt.\n" +
                 "5. Run this command on the computer:\n\n$cmd\n\n" +
                 "6. You'll see \"Success: Device owner set\". Re-add your accounts.\n\n" +
-                "After that, AppBlocker blocks uninstall, factory reset and Safe Mode automatically " +
+                "After that, StrictBlocker blocks uninstall, factory reset and Safe Mode automatically " +
                 "whenever Strict Mode is on — and lifts them when Strict Mode is off.\n\n" +
                 "Note: a factory reset from the phone's hardware recovery menu still wipes the " +
                 "device — no app can stop that."
@@ -243,9 +243,9 @@ class ProfileFragment : Fragment() {
     private fun downloadAndInstall(view: View) {
         val context = requireContext()
         val status = view.findViewById<TextView>(R.id.updateStatus)
-        // Android needs "install unknown apps" allowed for AppBlocker first.
+        // Android needs "install unknown apps" allowed for StrictBlocker first.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !context.packageManager.canRequestPackageInstalls()) {
-            status.text = "Allow AppBlocker to install apps, then tap Update now again."
+            status.text = "Allow StrictBlocker to install apps, then tap Update now again."
             runCatching {
                 startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}")))
             }

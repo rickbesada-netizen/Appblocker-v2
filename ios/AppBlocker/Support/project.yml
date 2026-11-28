@@ -21,6 +21,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.yourcompany.appblocker
+        INFOPLIST_KEY_CFBundleDisplayName: StrictBlocker
         CODE_SIGN_ENTITLEMENTS: Support/App.entitlements
         INFOPLIST_KEY_UILaunchScreen_Generation: "YES"
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: "YES"

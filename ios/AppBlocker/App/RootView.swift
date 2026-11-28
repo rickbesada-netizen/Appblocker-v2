@@ -37,7 +37,7 @@ struct AuthGateView: View {
                 .font(.system(size: 64)).foregroundStyle(.blue)
             Text("Screen Time access needed")
                 .font(.title2.bold())
-            Text("AppBlocker uses Apple's Screen Time to block apps and websites. Grant access to continue.")
+            Text("StrictBlocker uses Apple's Screen Time to block apps and websites. Grant access to continue.")
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 32)

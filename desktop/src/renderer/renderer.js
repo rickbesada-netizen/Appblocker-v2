@@ -552,14 +552,14 @@ function renderFilter(){
   $('webToggle').checked=!!wf.enabled;
   if(document.activeElement!==$('allowedSites')) $('allowedSites').value=(wf.allowedSites||[]).join('\n');
   $('webHint').textContent = wf.enabled
-    ? 'On: only the sites above can be opened. Install the AppBlocker extension in Chrome/Edge (see README).'
+    ? 'On: only the sites above can be opened. Install the StrictBlocker extension in Chrome/Edge (see README).'
     : 'Off: all browsing allowed.';
 
   const af=state.appFilter||{enabled:false, allowedApps:[]};
   $('appToggle').checked=!!af.enabled;
   if(document.activeElement!==$('allowedApps')) $('allowedApps').value=(af.allowedApps||[]).join('\n');
   $('appHint').textContent = af.enabled
-    ? 'On: only the apps above can run — everything else is closed on sight (AppBlocker must stay open).'
+    ? 'On: only the apps above can run — everything else is closed on sight (StrictBlocker must stay open).'
     : 'Off: apps run normally (only your block lists apply).';
 }
 $('adultToggle').onchange=async(e)=>{ const r=await api.setAdultFilter(e.target.checked); if(r.error){alert(r.error);e.target.checked=!e.target.checked;} else state=r; renderFilter(); };
@@ -614,7 +614,7 @@ async function doCheckUpdate(silent){
 }
 if($('checkUpdateBtn')) $('checkUpdateBtn').onclick=()=>doCheckUpdate(false);
 if($('installUpdateBtn')) $('installUpdateBtn').onclick=async()=>{
-  if(!confirm('Download and install the latest AppBlocker now? The app will close while it updates.')) return;
+  if(!confirm('Download and install the latest StrictBlocker now? The app will close while it updates.')) return;
   $('updateHint').textContent='Downloading update…';
   const r=await api.installUpdate();
   if(r && r.error){ $('updateHint').textContent='⚠ '+r.error; }
@@ -757,9 +757,9 @@ if($('ldCopyPw')) $('ldCopyPw').onclick=()=>{ try{ navigator.clipboard.writeText
 // Save the password to a text file the user chooses.
 if($('ldSavePw')) $('ldSavePw').onclick=()=>{
   try{
-    const body='AppBlocker admin account\r\nUser: AppBlockerAdmin\r\nPassword: '+ldPassword+'\r\n\r\nKeep this safe. You need it to uninstall AppBlocker or do admin tasks.\r\n';
+    const body='StrictBlocker admin account\r\nUser: AppBlockerAdmin\r\nPassword: '+ldPassword+'\r\n\r\nKeep this safe. You need it to uninstall StrictBlocker or do admin tasks.\r\n';
     const blob=new Blob([body],{type:'text/plain'});
-    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='AppBlocker-admin-password.txt';
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='StrictBlocker-admin-password.txt';
     document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1000);
     $('ldSavePw').textContent='Saved'; setTimeout(()=>{$('ldSavePw').textContent='Save to a file';},1500);
   }catch(e){}
@@ -776,7 +776,7 @@ if($('ldNext2')) $('ldNext2').onclick=async()=>{
 function ldResult(ok,err){
   if($('ldResultTitle')) $('ldResultTitle').textContent = ok ? '✅ Done — you\'re locked in' : '⚠ Couldn\'t finish';
   if($('ldResultText')) $('ldResultText').textContent = ok
-    ? 'Your everyday account is now a Standard user, and the admin password is sealed. While Strict Mode is on, AppBlocker can\'t be uninstalled. Sign out and back in once to finish applying it.'
+    ? 'Your everyday account is now a Standard user, and the admin password is sealed. While Strict Mode is on, StrictBlocker can\'t be uninstalled. Sign out and back in once to finish applying it.'
     : ('Nothing was changed. '+(err||'')+' Make sure the protection service is running, then try again.');
   if($('ldDone')) $('ldDone').style.display='';
   renderAdminLockdown();
@@ -827,7 +827,7 @@ if($('adminRelockBtn')) $('adminRelockBtn').onclick=async()=>{
   const r=await api.adminRelock();
   if(!r||!r.ok){ $('adminLockMsg').textContent=(r&&r.error)||'Turn Strict Mode off first.'; return; }
   pollAdminResult(r.id,(ok,err)=>{ $('adminLockMsg').textContent = ok
-    ? '✅ Your account is a Standard user again — AppBlocker is locked down. Sign out and back in to finish applying it.'
+    ? '✅ Your account is a Standard user again — StrictBlocker is locked down. Sign out and back in to finish applying it.'
     : ('⚠ '+(err||'Failed.')); renderAdminLockdown(); });
 };
 if($('adminTeardownBtn')) $('adminTeardownBtn').onclick=async()=>{
@@ -888,7 +888,7 @@ if($('cloudSignUp')) $('cloudSignUp').onclick=async()=>{
 if($('cloudSignOut')) $('cloudSignOut').onclick=async()=>{ await api.cloudSignOut(); await renderCloud(); };
 if($('cloudSaveKeys')) $('cloudSaveKeys').onclick=async()=>{
   await api.cloudSetKeys($('cloudUrl').value.trim(), $('cloudAnon').value.trim());
-  alert('Saved. Please close and reopen AppBlocker to connect.');
+  alert('Saved. Please close and reopen StrictBlocker to connect.');
 };
 if(api.onCloudChanged) api.onCloudChanged(()=>{ refresh(); renderCloud(); });
 renderCloud();

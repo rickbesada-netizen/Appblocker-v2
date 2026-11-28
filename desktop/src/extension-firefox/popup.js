@@ -1,4 +1,4 @@
-// Popup: shows whether the extension is talking to the AppBlocker app and what
+// Popup: shows whether the extension is talking to the StrictBlocker app and what
 // it's currently enforcing, so clicking the toolbar icon explains itself.
 const BASE = 'http://127.0.0.1:47113';
 
@@ -46,7 +46,7 @@ async function load() {
     $('stateText').textContent = 'Connected and enforcing';
   } else {
     $('dot').style.background = '#e5a53b';
-    $('stateText').textContent = 'AppBlocker app not running';
+    $('stateText').textContent = 'StrictBlocker app not running';
   }
 
   cfg = cfg || {};
@@ -60,7 +60,7 @@ async function load() {
 
   $('note').textContent = live
     ? 'This browser is protected. Removing this extension will close the browser until it is reinstalled.'
-    : 'Showing the last known rules. Blocking stays on until the AppBlocker app is reopened.';
+    : 'Showing the last known rules. Blocking stays on until the StrictBlocker app is reopened.';
 }
 
 load();

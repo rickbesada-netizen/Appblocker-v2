@@ -20,20 +20,20 @@ final class ShieldConfigurationExtension: ShieldConfigurationDataSource {
     }
 
     override func configuration(shielding application: Application) -> ShieldConfiguration {
-        config("This app is blocked by AppBlocker.")
+        config("This app is blocked by StrictBlocker.")
     }
 
     override func configuration(shielding application: Application,
                                 in category: ActivityCategory) -> ShieldConfiguration {
-        config("This category is blocked by AppBlocker.")
+        config("This category is blocked by StrictBlocker.")
     }
 
     override func configuration(shielding webDomain: WebDomain) -> ShieldConfiguration {
-        config("This website is blocked by AppBlocker.")
+        config("This website is blocked by StrictBlocker.")
     }
 
     override func configuration(shielding webDomain: WebDomain,
                                 in category: ActivityCategory) -> ShieldConfiguration {
-        config("This website is blocked by AppBlocker.")
+        config("This website is blocked by StrictBlocker.")
     }
 }

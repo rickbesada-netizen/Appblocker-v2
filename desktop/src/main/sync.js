@@ -105,7 +105,7 @@ async function onSignedIn() {
 }
 
 function cloudErr(){
-  if (libMissing) return 'Supabase library not installed — run "npm install" in the app folder (or use build-installer.cmd), then reopen AppBlocker.' + (lastErr ? ' ['+lastErr+']' : '');
+  if (libMissing) return 'Supabase library not installed — run "npm install" in the app folder (or use build-installer.cmd), then reopen StrictBlocker.' + (lastErr ? ' ['+lastErr+']' : '');
   if (!configured()) return 'Cloud not configured.';
   return 'Could not start the cloud client' + (lastErr ? ': ' + lastErr : '.');
 }

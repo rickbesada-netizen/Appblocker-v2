@@ -1,7 +1,7 @@
 {
-  "name": "AppBlocker Remote",
-  "short_name": "AppBlocker",
-  "description": "Control AppBlocker Strict Mode on your other devices.",
+  "name": "StrictBlocker Remote",
+  "short_name": "StrictBlocker",
+  "description": "Control StrictBlocker Strict Mode on your other devices.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

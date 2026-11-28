@@ -36,7 +36,7 @@ class SelectOptionsActivity : AppCompatActivity() {
             StrictOptionsStore.setDisableUninstall(this, nowActive)
             disableUninstallSwitch?.isChecked = nowActive
             if (!nowActive) {
-                android.widget.Toast.makeText(this, "Not activated - AppBlocker can still be uninstalled", android.widget.Toast.LENGTH_LONG).show()
+                android.widget.Toast.makeText(this, "Not activated - StrictBlocker can still be uninstalled", android.widget.Toast.LENGTH_LONG).show()
             }
             refreshUninstallState()
         }
@@ -65,15 +65,15 @@ class SelectOptionsActivity : AppCompatActivity() {
 
         val rows = listOf(
             OptionRow(
-                title = "Disable AppBlocker uninstalling",
-                description = "You won't be able to uninstall AppBlocker without deactivating device admin first.",
+                title = "Disable StrictBlocker uninstalling",
+                description = "You won't be able to uninstall StrictBlocker without deactivating device admin first.",
                 caveat = null,
                 isChecked = { StrictOptionsStore.isDisableUninstall(this) },
                 onChanged = { _, checked -> onDisableUninstall(checked) }
             ),
             OptionRow(
                 title = "Block sensitive settings",
-                description = "Settings stays usable, but the risky pages - AppBlocker's own settings, its permissions, uninstall, device admin, and factory reset - are blocked while Strict Mode is active.",
+                description = "Settings stays usable, but the risky pages - StrictBlocker's own settings, its permissions, uninstall, device admin, and factory reset - are blocked while Strict Mode is active.",
                 caveat = null,
                 isChecked = { StrictOptionsStore.isBlockDeviceSettings(this) },
                 onChanged = { _, checked -> StrictOptionsStore.setBlockDeviceSettings(this, checked) }
@@ -125,7 +125,7 @@ class SelectOptionsActivity : AppCompatActivity() {
                 if (checked && StrictModeStore.isActive(this)) view.isEnabled = false
             }
 
-            if (row.title == "Disable AppBlocker uninstalling") {
+            if (row.title == "Disable StrictBlocker uninstalling") {
                 disableUninstallSwitch = switch
                 // Reflect the REAL admin state, not just the saved flag.
                 switch.isChecked = devicePolicyManager.isAdminActive(deviceAdminComponent)
@@ -160,8 +160,8 @@ class SelectOptionsActivity : AppCompatActivity() {
                 putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, deviceAdminComponent)
                 putExtra(
                     DevicePolicyManager.EXTRA_ADD_EXPLANATION,
-                    "AppBlocker needs Device Admin so it can't be uninstalled while Strict Mode is on. " +
-                        "You'll turn this off here in AppBlocker when you no longer need it."
+                    "StrictBlocker needs Device Admin so it can't be uninstalled while Strict Mode is on. " +
+                        "You'll turn this off here in StrictBlocker when you no longer need it."
                 )
             }
             requestAdminLauncher.launch(intent)

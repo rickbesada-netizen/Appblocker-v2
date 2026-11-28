@@ -31,7 +31,7 @@ object DeviceOwner {
     private fun admin(context: Context): ComponentName =
         ComponentName(context.applicationContext, BlockerDeviceAdminReceiver::class.java)
 
-    /** True when AppBlocker has been provisioned as the device owner. */
+    /** True when StrictBlocker has been provisioned as the device owner. */
     fun isDeviceOwner(context: Context): Boolean = try {
         dpm(context).isDeviceOwnerApp(context.packageName)
     } catch (e: Exception) {
@@ -57,7 +57,7 @@ object DeviceOwner {
         val dpm = dpm(app)
         val admin = admin(app)
 
-        // 1. Grey out "Uninstall" for AppBlocker itself at the OS level.
+        // 1. Grey out "Uninstall" for StrictBlocker itself at the OS level.
         runCatching { dpm.setUninstallBlocked(admin, app.packageName, locked) }
 
         // 2. Forbid factory reset from Settings while locked (recovery-mode
