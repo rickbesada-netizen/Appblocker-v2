@@ -13,9 +13,10 @@ object VirtualBrowserGuard {
 
         val isLoophole =
             VirtualBrowserBlocklist.contains(pkg) ||
-                // A browser we recognise but whose address bar we can't read is a
-                // bypass risk - block it while this option is on.
-                (BrowserUrlReader.isKnownBrowserPackage(pkg) &&
+                // ANY browser we can't read/verify is a bypass risk while this
+                // option is on - including obscure / store-downloaded browsers
+                // discovered dynamically, not just ones in our static lists.
+                (BrowserUrlReader.isWebBrowser(context, pkg) &&
                     !BrowserUrlReader.isSupportedBrowser(pkg))
 
         if (!isLoophole) return null

@@ -1,6 +1,9 @@
 package com.example.appblocker
 
 import android.accessibilityservice.AccessibilityService
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.view.accessibility.AccessibilityNodeInfo
 
 // Reads the address bar of common browsers through the accessibility
@@ -43,6 +46,38 @@ object BrowserUrlReader {
     // plus a fallback name check.
     fun isKnownBrowserPackage(packageName: String): Boolean =
         packageName in ADDRESS_BAR_IDS || packageName in OTHER_BROWSERS
+
+    @Volatile private var webBrowserCache: Set<String>? = null
+    @Volatile private var webBrowserAt = 0L
+
+    // Every app that registers as a real web browser (handles a generic
+    // BROWSABLE https link). Catches obscure / store-downloaded browsers that
+    // aren't in the static lists above - the exact loophole where someone
+    // installs a no-name "Browser" from the Galaxy Store to dodge the filter.
+    // Cached for a minute so it isn't re-queried on every screen change.
+    fun webBrowserPackages(context: Context): Set<String> {
+        val now = System.currentTimeMillis()
+        val cached = webBrowserCache
+        if (cached != null && now - webBrowserAt < 60_000L) return cached
+        val set = try {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.example.com"))
+                .addCategory(Intent.CATEGORY_BROWSABLE)
+            context.packageManager.queryIntentActivities(intent, 0)
+                .mapNotNull { it.activityInfo?.packageName }
+                .toSet()
+        } catch (e: Exception) {
+            emptySet()
+        }
+        webBrowserCache = set
+        webBrowserAt = now
+        return set
+    }
+
+    // Is this app a web browser of any kind (known OR discovered dynamically)?
+    fun isWebBrowser(context: Context, packageName: String): Boolean =
+        packageName in ADDRESS_BAR_IDS ||
+            packageName in OTHER_BROWSERS ||
+            packageName in webBrowserPackages(context)
 
     private val OTHER_BROWSERS = setOf(
         "com.UCMobile.intl", "com.uc.browser.en", "com.apple.android.web",

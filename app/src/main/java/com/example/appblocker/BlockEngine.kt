@@ -113,7 +113,7 @@ object BlockEngine {
     fun shouldBlockUnsupportedBrowser(context: Context, pkg: String): BlockDecision? {
         if (!AdultBlockStore.isEnabled(context)) return null
         if (!AdultBlockStore.blockUnsupportedBrowsers(context)) return null
-        if (!BrowserUrlReader.isKnownBrowserPackage(pkg)) return null
+        if (!BrowserUrlReader.isWebBrowser(context, pkg)) return null
         if (BrowserUrlReader.isSupportedBrowser(pkg)) return null
         return BlockDecision(
             title = "${AppCatalog.label(context, pkg)} is blocked",
