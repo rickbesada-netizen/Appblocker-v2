@@ -84,6 +84,13 @@ class AppBlockAccessibilityService : AccessibilityService() {
             "deactivate device admin"
         )
 
+        // Wording that marks the installer screen as an UNINSTALL (not an install
+        // or update). Used so StrictBlocker can be updated/installed over itself,
+        // while its uninstall is still blocked.
+        private val UNINSTALL_WORDS = listOf(
+            "uninstall", "do you want to uninstall", "will be uninstalled"
+        )
+
         // The system "install / uninstall this app?" screens. Installing or
         // removing ANY app goes through these, so they must stay usable - we only
         // ever close them when the screen names StrictBlocker itself (its own
@@ -413,6 +420,16 @@ class AppBlockAccessibilityService : AccessibilityService() {
         } catch (e: Exception) {
             false
         }
+        // The package installer handles install, UPDATE and uninstall for every
+        // app. Handle it FIRST and on its own: only block StrictBlocker's own
+        // UNINSTALL here. Never block its updates/installs (so the app can update
+        // itself over the top), and never block other apps' installs/uninstalls.
+        if (pkg in INSTALLER_PACKAGES) {
+            if (namesApp && containsAny(root, UNINSTALL_WORDS)) {
+                kickOut("Uninstalling StrictBlocker is blocked by Strict Mode")
+            }
+            return
+        }
         // On a permission DETAIL screen the app name plus a permission keyword
         // is a strong signal; on a big permission LIST the name alone is enough
         // because the only reason it appears is StrictBlocker's own row.
@@ -420,10 +437,6 @@ class AppBlockAccessibilityService : AccessibilityService() {
             kickOut("StrictBlocker's settings are locked by Strict Mode")
             return
         }
-        // The reset / device-admin wording checks are for Settings screens only.
-        // Don't run them on the install/uninstall prompt, or installing or
-        // removing an ordinary app could be mistaken for a reset and closed.
-        if (pkg in INSTALLER_PACKAGES) return
         // Block the factory-reset / erase-all screen while Strict Mode is on.
         if (isResetScreen(root)) {
             kickOut("Factory reset is blocked by Strict Mode")
