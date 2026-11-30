@@ -283,14 +283,25 @@ class AppBlockAccessibilityService : AccessibilityService() {
 
         if (enforceStrictScreens(event, pkg)) return
 
-        if (pkg in TAMPER_PACKAGES &&
-            (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED ||
-                event.eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED)
-        ) {
-            pendingTamperCheck?.let { handler.removeCallbacks(it) }
-            val task = Runnable { checkTamper(pkg) }
-            pendingTamperCheck = task
-            handler.postDelayed(task, if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) 0L else 200L)
+        if (pkg in TAMPER_PACKAGES) {
+            when (event.eventType) {
+                // React the instant a Settings/admin screen opens OR the instant
+                // the user taps something on it (Deactivate / Uninstall / OK).
+                // Running inline with no delay closes the race where fast,
+                // repeated taps could advance the deactivate-and-uninstall flow
+                // in the gap before a posted check ran.
+                AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED,
+                AccessibilityEvent.TYPE_VIEW_CLICKED -> {
+                    pendingTamperCheck?.let { handler.removeCallbacks(it) }
+                    checkTamper(pkg)
+                }
+                AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED -> {
+                    pendingTamperCheck?.let { handler.removeCallbacks(it) }
+                    val task = Runnable { checkTamper(pkg) }
+                    pendingTamperCheck = task
+                    handler.postDelayed(task, 60L)
+                }
+            }
         }
 
         when (event.eventType) {
