@@ -21,7 +21,7 @@ echo ============================================================
 echo.
 
 echo [1/6] Closing the AppBlocker app...
-taskkill /IM AppBlocker.exe /F /T >nul 2>&1
+taskkill /IM StrictBlocker.exe /F /T >nul 2>&1
 taskkill /IM electron.exe  /F /T >nul 2>&1
 
 echo [2/6] Removing the background helper task (if present)...

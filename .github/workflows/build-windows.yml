@@ -1,6 +1,6 @@
 name: Build Windows Installer
 
-# Builds the Windows desktop installer (AppBlocker-Setup-<version>.exe) on a
+# Builds the Windows desktop installer (StrictBlocker-Setup-<version>.exe) on a
 # Windows cloud machine and publishes it to the "windows-latest" release.
 
 on:
@@ -38,7 +38,7 @@ jobs:
         shell: bash
         run: |
           VER=$(node -p "require('./package.json').version")
-          printf '{"build": %s, "time": "%s", "version": "%s", "exe": "AppBlocker-Setup-%s.exe"}\n' \
+          printf '{"build": %s, "time": "%s", "version": "%s", "exe": "StrictBlocker-Setup-%s.exe"}\n' \
             "${{ github.run_number }}" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$VER" "$VER" > src/main/build-info.json
           cp src/main/build-info.json "$GITHUB_WORKSPACE/version.json"
           cat src/main/build-info.json

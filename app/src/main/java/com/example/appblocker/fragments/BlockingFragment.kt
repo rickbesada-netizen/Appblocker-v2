@@ -18,6 +18,7 @@ import androidx.appcompat.widget.SwitchCompat
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import com.example.appblocker.AdultBlockStore
+import com.example.appblocker.VirtualBrowserStore
 import com.example.appblocker.AppSettings
 import com.example.appblocker.BlockDecision
 import com.example.appblocker.BlockEngine
@@ -58,6 +59,7 @@ class BlockingFragment : Fragment() {
         }
         view.findViewById<MaterialButton>(R.id.breakButton).setOnClickListener { onBreakClicked(view) }
         setupAdultFilter(view)
+        setupVirtualBrowsers(view)
         // A new list can only add blocking, so it's allowed even in Strict Mode.
         view.findViewById<MaterialButton>(R.id.newListButton).setOnClickListener { openEditor(null) }
         view.findViewById<MaterialButton>(R.id.testBlockButton).setOnClickListener {
@@ -88,6 +90,7 @@ class BlockingFragment : Fragment() {
         renderQuick(view)
         renderBreak(view)
         renderAdult(view)
+        renderVirtualBrowsers(view)
         renderLists(view)
         view.findViewById<TextView>(R.id.activeChip).text = "${BlockEngine.blockingLists(context).size} active"
         view.findViewById<TextView>(R.id.listsLockedNote).visibility = if (isLocked()) View.VISIBLE else View.GONE
@@ -259,6 +262,35 @@ class BlockingFragment : Fragment() {
         view.findViewById<View>(R.id.adultUnsupportedRow).visibility = if (on) View.VISIBLE else View.GONE
         subSwitch.isChecked = AdultBlockStore.blockUnsupportedBrowsers(context)
         subSwitch.isEnabled = !StrictModeStore.freezeOn(context, on && subSwitch.isChecked)
+    }
+
+    // ----- Virtual browsers -----
+
+    private fun setupVirtualBrowsers(view: View) {
+        val context = requireContext()
+        val sw = view.findViewById<SwitchCompat>(R.id.virtualBrowserSwitch)
+        sw.setOnCheckedChangeListener { _, isChecked ->
+            // Strict Mode: can turn it ON, never OFF (freeze if it was already on).
+            if (!isChecked && StrictModeStore.freezeOn(context, VirtualBrowserStore.isEnabled(context))) {
+                sw.isChecked = true
+                toastLocked()
+                return@setOnCheckedChangeListener
+            }
+            if (isChecked && !permissionsReady()) {
+                sw.isChecked = false
+                return@setOnCheckedChangeListener
+            }
+            VirtualBrowserStore.setEnabled(context, isChecked)
+            renderVirtualBrowsers(view)
+        }
+    }
+
+    private fun renderVirtualBrowsers(view: View) {
+        val context = requireContext()
+        val on = VirtualBrowserStore.isEnabled(context)
+        val sw = view.findViewById<SwitchCompat>(R.id.virtualBrowserSwitch)
+        sw.isChecked = on
+        sw.isEnabled = !StrictModeStore.freezeOn(context, on)
     }
 
     // ----- Breaks -----

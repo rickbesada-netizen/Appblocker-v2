@@ -55,7 +55,7 @@
       "installerIcon": "build/icon.ico",
       "uninstallerIcon": "build/icon.ico",
       "installerHeaderIcon": "build/icon.ico",
-      "artifactName": "AppBlocker-Setup-${version}.${ext}",
+      "artifactName": "StrictBlocker-Setup-${version}.${ext}",
       "include": "build/installer.nsh"
     },
     "mac": {

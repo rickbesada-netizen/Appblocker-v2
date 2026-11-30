@@ -612,8 +612,8 @@ if (gotLock) app.whenReady().then(() => {
     if (anyLockOn()) return { error: 'Turn Strict Mode off first (Strict Mode tab), then update.' };
     try {
       const data = JSON.parse((await httpsGet(UPDATE_BASE + '/version.json')).toString('utf8'));
-      const exe = data.exe || 'AppBlocker-Setup-' + (data.version || app.getVersion()) + '.exe';
-      const dest = path.join(os.tmpdir(), 'AppBlocker-Update.exe');
+      const exe = data.exe || 'StrictBlocker-Setup-' + (data.version || app.getVersion()) + '.exe';
+      const dest = path.join(os.tmpdir(), 'StrictBlocker-Update.exe');
       await downloadTo(UPDATE_BASE + '/' + exe, dest);
       app.isQuitting = true;
       await shell.openPath(dest);           // runs the installer (UAC prompts)

@@ -25,7 +25,7 @@ echo ============================================================
 echo.
 
 echo [1/4] Stopping the AppBlocker app so it can't re-add the policy...
-taskkill /IM AppBlocker.exe /F /T >nul 2>&1
+taskkill /IM StrictBlocker.exe /F /T >nul 2>&1
 taskkill /IM electron.exe  /F /T >nul 2>&1
 timeout /t 1 >nul
 

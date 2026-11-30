@@ -36,8 +36,8 @@ object Updater {
     /** Downloads the APK into the cache. Returns the file, or null on failure. Off the main thread. */
     fun downloadApk(context: Context): File? = try {
         val dir = File(context.cacheDir, "update").apply { mkdirs() }
-        val out = File(dir, "AppBlocker-update.apk")
-        val conn = (URL("$BASE/AppBlocker.apk").openConnection() as HttpURLConnection).apply {
+        val out = File(dir, "StrictBlocker-update.apk")
+        val conn = (URL("$BASE/StrictBlocker.apk").openConnection() as HttpURLConnection).apply {
             instanceFollowRedirects = true
             connectTimeout = 20000
             readTimeout = 60000

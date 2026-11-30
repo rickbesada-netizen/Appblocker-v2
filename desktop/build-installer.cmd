@@ -52,7 +52,7 @@ if %errorlevel% neq 0 ( echo. & echo  Build failed - see the messages above. & p
 echo.
 echo ============================================================
 echo   DONE. Your installer is in the "dist" folder:
-echo       dist\AppBlocker-Setup-^<version^>.exe
+echo       dist\StrictBlocker-Setup-^<version^>.exe
 echo ============================================================
 echo.
 echo   That single .exe is what you give people. They double-click

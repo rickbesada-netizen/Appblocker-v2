@@ -581,6 +581,16 @@ class AppBlockAccessibilityService : AccessibilityService() {
         // that screen shows the StrictBlocker name.)
         if (pkg in INSTALLER_PACKAGES) { BlockOverlayManager.hide(context); return }
 
+        // Virtual-browser loophole guard: app-cloners, sandboxes and
+        // unverifiable browsers used to slip past blocks (when the option is on).
+        VirtualBrowserGuard.decision(context, pkg)?.let { vb ->
+            if (BlockOverlayManager.show(context, vb, tag = "vbrowser:$pkg")) {
+                UsageTracker.recordBlocked(context, pkg)
+            }
+            performGlobalAction(GLOBAL_ACTION_HOME)
+            return
+        }
+
         val decision = BlockEngine.decisionForApp(context, pkg)
         if (decision != null) {
             if (BlockOverlayManager.show(context, decision, tag = "app:$pkg")) {

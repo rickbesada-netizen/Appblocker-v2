@@ -63,6 +63,36 @@ const BROWSERS = process.platform === 'win32'
       unprotectable: ['LibreWolf', 'Waterfox', 'Tor Browser', 'Safari']
     };
 
+// "Virtual" browsers: anti-detect / multi-profile / portable browsers whose whole
+// purpose is to run outside normal policy, so they'd sail past the allow-list.
+// Closed whenever web blocking is active (same gate as the unprotectable list).
+// Trickster is deliberately NOT here - it bundles and enforces the companion
+// extension itself, so it stays in sync and must never be closed.
+const VIRTUAL_BROWSERS = process.platform === 'win32'
+  ? [
+      'orbita.exe',                 // GoLogin
+      'adspower.exe', 'adspower_global.exe', 'sunbrowser.exe', // AdsPower
+      'dolphin_anty.exe', 'dolphinanty.exe',                   // Dolphin Anty
+      'mimic.exe', 'stealthfox.exe',                           // Multilogin
+      'incogniton.exe',             // Incogniton
+      'octo_browser.exe', 'octobrowser.exe',                   // Octo Browser
+      'kameleo.exe', 'kameleo.cli.exe',                        // Kameleo
+      'undetectable.exe',           // Undetectable
+      'morelogin.exe',              // MoreLogin
+      'lalicat.exe',                // Lalicat
+      'vmlogin.exe',                // VMLogin
+      'mullvadbrowser.exe',         // Mullvad Browser
+      'epic.exe',                   // Epic Privacy Browser
+      'maxthon.exe', 'slimjet.exe', 'centbrowser.exe', 'iron.exe',
+      'dragon.exe', 'palemoon.exe', 'basilisk.exe',
+      'chromeportable.exe', 'googlechromeportable.exe', 'firefoxportable.exe'
+    ]
+  : [
+      'Orbita', 'AdsPower', 'SunBrowser', 'Dolphin Anty', 'Mimic', 'Stealthfox',
+      'Incogniton', 'Octo Browser', 'Kameleo', 'Undetectable', 'MoreLogin',
+      'Mullvad Browser', 'Epic', 'Maxthon', 'Pale Moon', 'Basilisk'
+    ];
+
 // Web blocking is "active" (so browsers can bypass and must be watched) when the
 // allow-list is on, OR any currently-active block list has websites.
 function enforcementActive(cfg) {
@@ -101,6 +131,12 @@ async function tick(store) {
 
   // Browsers we can't protect: close whenever the filter is on.
   for (const b of BROWSERS.unprotectable) {
+    if (isRunning(b)) apps.killByName(b);
+  }
+
+  // Virtual / anti-detect / portable browsers: same treatment - close on sight
+  // while web blocking is active, so they can't be used to skip the allow-list.
+  for (const b of VIRTUAL_BROWSERS) {
     if (isRunning(b)) apps.killByName(b);
   }
 
