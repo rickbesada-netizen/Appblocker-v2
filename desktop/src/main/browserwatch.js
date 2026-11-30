@@ -42,12 +42,17 @@ function idOf(b) {
 // Browser ids that have proven the extension can run there (so re-closing fast is safe).
 const seenFreshIds = new Set();
 
-// NOTE on Trickster (the antidetect browser): it bundles and force-loads the
-// SAME AppBlocker extension, enforces it with its own tamper monitor, and that
-// extension reads the allow-list from our local server (127.0.0.1:47113) - so
-// Trickster is already in sync. It is deliberately in NEITHER list below, so we
-// never close it: it protects itself, and closing it would kill the user's
-// antidetect profiles mid-session.
+// Trickster (the antidetect browser) is held to the SAME rule as Chrome: it may
+// run only while the StrictBlocker extension is actually live inside it. Its UA
+// is spoofed per profile, so the extension can't tag its own beats reliably -
+// instead Trickster's tamper monitor, which already verifies the extension is
+// installed+enabled every ~1.5s, posts /heartbeat?b=trickster while it's present.
+// If the extension is removed, those beats stop and we close Trickster.
+// SAFE TRANSITION: we only ever close Trickster once we've seen at least one
+// 'trickster' beat (proving this tag-aware Trickster is in use). An older
+// Trickster that never beats is left alone, exactly as before - so this can't
+// kill existing antidetect profiles mid-session.
+const TRICKSTER = process.platform === 'win32' ? ['trickster.exe'] : ['Trickster'];
 
 // Protectable = Chromium-based browsers that CAN run the companion extension
 // (so they're left alone while the extension is alive). Unprotectable = can't
@@ -162,6 +167,19 @@ async function tick(store) {
     if (!firstSeen.has(b)) firstSeen.set(b, now);
     const grace = seenFreshIds.has(id) ? QUICK_GRACE_MS : GRACE_MS;
     if (now - firstSeen.get(b) >= grace) apps.killByName(b);
+  }
+
+  // Trickster: same rule as Chrome, via its self-reported 'trickster' beats.
+  const tricksterFresh = extserver.isFreshFor('trickster', STALE_MS);
+  if (tricksterFresh) seenFreshIds.add('trickster');
+  for (const b of TRICKSTER) {
+    if (!isRunning(b)) { firstSeen.delete(b); continue; }
+    if (tricksterFresh) { firstSeen.delete(b); continue; }
+    // Not reporting right now. Only enforce once we've EVER seen a 'trickster'
+    // beat - otherwise leave an older, non-reporting Trickster alone.
+    if (!seenFreshIds.has('trickster')) { firstSeen.delete(b); continue; }
+    if (!firstSeen.has(b)) firstSeen.set(b, now);
+    if (now - firstSeen.get(b) >= QUICK_GRACE_MS) apps.killByName(b);
   }
 }
 
