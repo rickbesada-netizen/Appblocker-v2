@@ -131,6 +131,12 @@ class AppBlockAccessibilityService : AccessibilityService() {
     private var foregroundPackage: String? = null
     private var lastStrictKickAt = 0L
     private var pendingTamperCheck: Runnable? = null
+    // Fast poll while on a Settings / device-admin screen: re-checks every ~120ms
+    // so a deactivate / uninstall page is caught almost instantly, even if an
+    // accessibility event for it is missed or delayed. Self-terminates when
+    // Strict Mode is off or the user leaves the Settings/admin app.
+    private var tamperPolling = false
+    private val tamperPoll = Runnable { runTamperPoll() }
     private var lastBackHost: String? = null
     private var backAttempts = 0
 
@@ -302,6 +308,9 @@ class AppBlockAccessibilityService : AccessibilityService() {
                     handler.postDelayed(task, 60L)
                 }
             }
+            // Start the continuous fast poll so the deactivate/uninstall screen
+            // can't be reached by fast, repeated taps between events.
+            scheduleTamperPoll()
         }
 
         when (event.eventType) {
@@ -477,6 +486,10 @@ class AppBlockAccessibilityService : AccessibilityService() {
     }
 
     private fun kickOut(message: String) {
+        // BACK first to dismiss any open confirmation dialog (e.g. the
+        // "Deactivate device admin app?" prompt) before it can be tapped, then
+        // HOME to leave the Settings screen entirely.
+        performGlobalAction(GLOBAL_ACTION_BACK)
         performGlobalAction(GLOBAL_ACTION_HOME)
         val now = System.currentTimeMillis()
         if (now - lastStrictKickAt > 3000) {
@@ -511,6 +524,29 @@ class AppBlockAccessibilityService : AccessibilityService() {
             foregroundPackage = pkg
         }
         evaluate(pkg, isNewOpen = true)
+    }
+
+    // ----- Fast tamper poll (Settings / device-admin screens) -----
+    private fun scheduleTamperPoll() {
+        if (tamperPolling) return
+        if (!StrictModeStore.isActive(applicationContext)) return
+        tamperPolling = true
+        handler.postDelayed(tamperPoll, 120L)
+    }
+
+    private fun runTamperPoll() {
+        tamperPolling = false
+        if (!StrictModeStore.isActive(applicationContext)) return
+        val pkg = try {
+            rootInActiveWindow?.packageName?.toString()
+        } catch (e: Exception) {
+            null
+        } ?: foregroundPackage ?: return
+        if (pkg in TAMPER_PACKAGES) {
+            checkTamper(pkg)
+            // Still on a Settings / admin screen - keep polling until they leave.
+            scheduleTamperPoll()
+        }
     }
 
     private fun onTick() {
