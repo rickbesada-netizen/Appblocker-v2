@@ -41,6 +41,10 @@ object VirtualBrowserBlocklist {
         "secret.browser.incognito",
         "com.incognito.web.browser.anonymous.browsing",
         "com.privacybrowser.secure",
+        // Trickster (anti-detect browser) for Android. Its address bar can't be
+        // read reliably, so it's blocked outright rather than whitelisted-and-
+        // unfiltered - adult content and blocked sites can't load in it at all.
+        "com.trickster.mobile",
     )
 
     fun contains(pkg: String): Boolean = pkg in PACKAGES
