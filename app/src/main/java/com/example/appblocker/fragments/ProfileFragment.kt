@@ -227,7 +227,10 @@ class ProfileFragment : Fragment() {
             when {
                 r == null -> if (manual) status.text = "Couldn't check for updates (no internet?)."
                 r.available -> {
-                    status.text = "🔔 Update available. Tap Update now."
+                    val locked = StrictModeStore.isActive(requireContext())
+                    status.text = if (locked)
+                        "🔔 Update available — turn off Strict Mode to install it."
+                    else "🔔 Update available. Tap Update now."
                     btn.text = "Update now"
                     btn.setOnClickListener { downloadAndInstall(view) }
                 }
@@ -243,6 +246,12 @@ class ProfileFragment : Fragment() {
     private fun downloadAndInstall(view: View) {
         val context = requireContext()
         val status = view.findViewById<TextView>(R.id.updateStatus)
+        // Updates are locked while Strict Mode is on - you must turn Strict Mode
+        // off to update. This stops a weaker build being swapped in mid-lock.
+        if (StrictModeStore.isActive(context)) {
+            status.text = "Updates are locked while Strict Mode is on. Turn Strict Mode off to update."
+            return
+        }
         // Android needs "install unknown apps" allowed for StrictBlocker first.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !context.packageManager.canRequestPackageInstalls()) {
             status.text = "Allow StrictBlocker to install apps, then tap Update now again."

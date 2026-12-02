@@ -425,8 +425,13 @@ class AppBlockAccessibilityService : AccessibilityService() {
         // UNINSTALL here. Never block its updates/installs (so the app can update
         // itself over the top), and never block other apps' installs/uninstalls.
         if (pkg in INSTALLER_PACKAGES) {
-            if (namesApp && containsAny(root, UNINSTALL_WORDS)) {
-                kickOut("Uninstalling StrictBlocker is blocked by Strict Mode")
+            // While Strict Mode is on, StrictBlocker can't be updated, reinstalled
+            // or uninstalled - turn Strict Mode off first. This blocks swapping in
+            // a weaker build mid-lock. (checkTamper only runs while Strict Mode is
+            // active, so installs are unaffected when it's off.) Other apps install
+            // and uninstall freely.
+            if (namesApp) {
+                kickOut("Turn off Strict Mode to update or remove StrictBlocker")
             }
             return
         }
