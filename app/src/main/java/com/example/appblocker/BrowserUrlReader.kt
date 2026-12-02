@@ -24,6 +24,11 @@ object BrowserUrlReader {
         "com.vivaldi.browser" to CHROMIUM_IDS,
         "com.kiwibrowser.browser" to CHROMIUM_IDS,
         "org.chromium.chrome" to CHROMIUM_IDS,
+        // Trickster (anti-detect browser) is Chromium-based, so its address bar
+        // uses the standard "url_bar" id. Treated as a supported browser so the
+        // website block list and adult filter apply INSIDE it (it stays usable;
+        // only blocked/adult sites are stopped).
+        "com.trickster.mobile" to CHROMIUM_IDS,
         "org.mozilla.firefox" to FIREFOX_IDS,
         "org.mozilla.firefox_beta" to FIREFOX_IDS,
         "org.mozilla.fenix" to FIREFOX_IDS,
