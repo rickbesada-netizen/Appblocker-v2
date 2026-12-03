@@ -340,15 +340,67 @@ async function doEditorSave(){
   state=r; editorSnapshot=editorFormState(); renderLists(); renderListStrict();
   return true;
 }
-$('pickApps').onclick=async()=>{
-  const procs=await api.listProcesses();
-  const box=$('runningApps'); box.innerHTML=''; box.classList.remove('hidden');
-  [...new Set(procs)].sort().forEach(p=>{
-    const el=document.createElement('span'); el.className='pick'; el.textContent=p;
-    el.onclick=()=>{ const ta=$('listApps'); const set=new Set(ta.value.split('\n').map(s=>s.trim()).filter(Boolean)); set.add(p); ta.value=[...set].join('\n'); };
-    box.appendChild(el);
+// ---- Shared app picker (scroll + tick installed apps) ----
+// Used by the block-list editor and the app allow-list, so neither needs the
+// user to type executable names by hand.
+let picker = { target:null, apps:[], selected:new Set(), manual:[] };
+
+function openAppPicker(targetId, title, sub){
+  const ta=$(targetId);
+  picker.target=ta;
+  const lines=ta.value.split('\n').map(s=>s.trim()).filter(Boolean);
+  picker.selected=new Set(lines.map(s=>s.toLowerCase()));
+  picker.apps=[]; picker.manual=lines;
+  $('appPickerTitle').textContent=title||'Choose apps';
+  $('appPickerSub').textContent=sub||'Tick the apps you want. Scroll or search to find them.';
+  $('appPickerSearch').value='';
+  $('appPickerList').innerHTML='<p class="muted">Loading your apps…</p>';
+  $('appPicker').classList.remove('hidden');
+  updatePickerCount();
+  api.listInstalledApps().then(apps=>{
+    picker.apps=apps||[];
+    const catalog=new Set(picker.apps.map(a=>a.exe.toLowerCase()));
+    // Lines that aren't a known installed app stay as-is (typed by hand).
+    picker.manual=lines.filter(l=>!catalog.has(l.toLowerCase()));
+    renderPickerList();
+  }).catch(()=>{
+    $('appPickerList').innerHTML='<p class="muted">Couldn\'t read your installed apps here. You can still type names in the box.</p>';
   });
+}
+
+function renderPickerList(){
+  const q=$('appPickerSearch').value.trim().toLowerCase();
+  const box=$('appPickerList'); box.innerHTML='';
+  const shown=picker.apps.filter(a=>!q || a.name.toLowerCase().includes(q) || a.exe.toLowerCase().includes(q));
+  if(!shown.length){ box.innerHTML='<p class="muted">No matching apps.</p>'; return; }
+  shown.forEach(a=>{
+    const on=picker.selected.has(a.exe.toLowerCase());
+    const row=document.createElement('div'); row.className='pick-row'+(on?' on':'');
+    row.innerHTML='<div class="pick-tick"></div><div class="pick-text"><span class="pick-name"></span><span class="pick-exe"></span></div>';
+    row.querySelector('.pick-name').textContent=a.name;
+    row.querySelector('.pick-exe').textContent=a.exe;
+    row.onclick=()=>{
+      const k=a.exe.toLowerCase();
+      if(picker.selected.has(k)) picker.selected.delete(k); else picker.selected.add(k);
+      row.classList.toggle('on'); updatePickerCount();
+    };
+    box.appendChild(row);
+  });
+}
+function updatePickerCount(){ $('appPickerCount').textContent=picker.selected.size+' selected'; }
+
+$('appPickerSearch').oninput=renderPickerList;
+$('appPickerClose').onclick=()=>$('appPicker').classList.add('hidden');
+$('appPicker').onclick=(e)=>{ if(e.target===$('appPicker')) $('appPicker').classList.add('hidden'); };
+$('appPickerSave').onclick=()=>{
+  const chosen=picker.apps.filter(a=>picker.selected.has(a.exe.toLowerCase())).map(a=>a.exe);
+  const merged=[...new Set([...picker.manual, ...chosen])];
+  picker.target.value=merged.join('\n');
+  $('appPicker').classList.add('hidden');
 };
+
+$('pickApps').onclick=()=>openAppPicker('listApps','Choose apps to block','Tick the apps to block in this list. Scroll or search to find them.');
+$('chooseAllowedApps').onclick=()=>openAppPicker('allowedApps','Choose apps to allow','Tick the apps allowed to run. Everything else is closed while the allow-list is on.');
 
 // ---- Unlock-method modal ----
 let ucState=null; // { cfg, onSave }

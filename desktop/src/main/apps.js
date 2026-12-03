@@ -89,4 +89,78 @@ async function enforceAllowOnly(allowedNames) {
   }
 }
 
-module.exports = { listProcesses, enforce, enforceAllowOnly, killByName };
+// Enumerate INSTALLED apps so the user can scroll a list and tick the ones
+// they want, instead of typing executable names by hand.
+//   Windows: resolve every Start Menu shortcut (.lnk) to its target .exe.
+//   macOS:   every .app bundle in the Applications folders.
+// We also fold in anything currently running, so a freshly-opened app that has
+// no Start Menu shortcut still shows up. Returns [{ name, exe }] sorted by name.
+function listInstalledApps() {
+  return new Promise(resolve => {
+    if (process.platform === 'win32') {
+      const ps = [
+        '$ErrorActionPreference="SilentlyContinue";',
+        '$sh=New-Object -ComObject WScript.Shell;',
+        '$dirs=@("$env:ProgramData\\Microsoft\\Windows\\Start Menu\\Programs",',
+        '"$env:AppData\\Microsoft\\Windows\\Start Menu\\Programs");',
+        'Get-ChildItem -Path $dirs -Recurse -Filter *.lnk | ForEach-Object {',
+        '  try { $t=$sh.CreateShortcut($_.FullName).TargetPath;',
+        '    if ($t -and $t.ToLower().EndsWith(".exe")) {',
+        '      [pscustomobject]@{ name=$_.BaseName; exe=[System.IO.Path]::GetFileName($t) } } } catch {}',
+        '} | Sort-Object exe -Unique | ConvertTo-Json -Compress'
+      ].join(' ');
+      execFile('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', ps],
+        { maxBuffer: 1 << 24 }, async (err, out) => {
+          let apps = [];
+          try {
+            const parsed = JSON.parse(out || '[]');
+            apps = Array.isArray(parsed) ? parsed : [parsed];
+          } catch (e) { apps = []; }
+          resolve(await mergeRunning(apps));
+        });
+    } else {
+      const sh = [
+        'for d in /Applications /System/Applications "$HOME/Applications"; do',
+        '  [ -d "$d" ] || continue;',
+        '  for app in "$d"/*.app; do',
+        '    [ -d "$app" ] || continue;',
+        '    name=$(basename "$app" .app);',
+        '    exe=$(defaults read "$app/Contents/Info" CFBundleExecutable 2>/dev/null || echo "$name");',
+        '    printf "%s\\t%s\\n" "$name" "$exe";',
+        '  done;',
+        'done'
+      ].join(' ');
+      execFile('bash', ['-c', sh], { maxBuffer: 1 << 24 }, async (err, out) => {
+        const apps = (out || '').split(/\r?\n/).map(line => {
+          const [name, exe] = line.split('\t');
+          return name && exe ? { name: name.trim(), exe: exe.trim() } : null;
+        }).filter(Boolean);
+        resolve(await mergeRunning(apps));
+      });
+    }
+  });
+}
+
+// Add currently-running processes that aren't already covered, and drop the
+// essentials / StrictBlocker itself so they can't be picked.
+async function mergeRunning(apps) {
+  const win = process.platform === 'win32';
+  const essentials = win ? WIN_ESSENTIALS : MAC_ESSENTIALS;
+  const byExe = new Map();
+  const add = (name, exe) => {
+    const key = String(exe || '').trim().toLowerCase();
+    if (!key || essentials.has(key)) return;
+    if (!byExe.has(key)) byExe.set(key, { name: (name || exe).trim(), exe: exe.trim() });
+  };
+  for (const a of apps) add(a.name, a.exe);
+  try {
+    const running = await listProcesses();
+    for (const proc of running) {
+      const key = proc.toLowerCase();
+      if (!byExe.has(key)) add(proc, proc);
+    }
+  } catch (e) { /* running list is a bonus, not required */ }
+  return [...byExe.values()].sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
+}
+
+module.exports = { listProcesses, listInstalledApps, enforce, enforceAllowOnly, killByName };

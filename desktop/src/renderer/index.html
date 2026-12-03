@@ -60,13 +60,16 @@
         <label class="switch-row"><span>App allow-list (close every app except allowed ones)</span>
           <input id="appToggle" type="checkbox" /></label>
         <p class="muted">While this is on, any app you open that isn't on the list below is closed on sight. Windows
-          itself, the desktop, and StrictBlocker stay running. Add the program's executable name, one per line
-          (e.g. <b>word.exe</b>, <b>chrome.exe</b>) — tip: right-click a running app in Task Manager → "Go to details"
-          to see its exact name.</p>
+          itself, the desktop, and StrictBlocker stay running. Tap <b>Choose apps…</b> to scroll your installed
+          apps and tick the ones to allow — or type executable names by hand, one per line (e.g. <b>word.exe</b>,
+          <b>chrome.exe</b>).</p>
         <div id="appBox">
           <label class="field"><span>Allowed apps (one executable per line)</span>
             <textarea id="allowedApps" rows="5" placeholder="chrome.exe&#10;word.exe&#10;excel.exe"></textarea></label>
-          <button id="saveAllowedApps" class="btn-outline small">Save allowed apps</button>
+          <div class="row-gap">
+            <button id="chooseAllowedApps" class="btn-outline small">Choose apps…</button>
+            <button id="saveAllowedApps" class="btn-outline small">Save allowed apps</button>
+          </div>
           <p class="muted" id="appHint"></p>
         </div>
       </div>
@@ -328,7 +331,7 @@
 
       <label class="field"><span>Apps to block (executable names, one per line)</span>
         <textarea id="listApps" rows="3" placeholder="Discord.exe&#10;Spotify.exe"></textarea></label>
-      <button id="pickApps" class="btn-outline small">Pick from running apps…</button>
+      <button id="pickApps" class="btn-outline small">Choose apps…</button>
       <div id="runningApps" class="chips hidden"></div>
 
       <label class="switch-row"><span>Only block on a schedule</span>
@@ -341,6 +344,25 @@
       <div class="row-between mt">
         <button id="deleteList" class="btn-danger hidden">Delete</button>
         <button id="saveList" class="btn-primary">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- App picker modal (shared: block-list apps + app allow-list) -->
+  <div id="appPicker" class="modal hidden">
+    <div class="modal-card">
+      <div class="row-between">
+        <h2 id="appPickerTitle">Choose apps</h2>
+        <button id="appPickerClose" class="icon">✕</button>
+      </div>
+      <p class="muted" id="appPickerSub">Tick the apps you want. Scroll or search to find them.</p>
+      <input id="appPickerSearch" type="text" placeholder="Search apps…" class="input" />
+      <div id="appPickerList" class="pick-list">
+        <p class="muted" id="appPickerLoading">Loading your apps…</p>
+      </div>
+      <div class="row-between mt">
+        <span class="muted" id="appPickerCount">0 selected</span>
+        <button id="appPickerSave" class="btn-primary">Add selected</button>
       </div>
     </div>
   </div>

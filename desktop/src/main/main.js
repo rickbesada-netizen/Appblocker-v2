@@ -347,6 +347,7 @@ if (gotLock) app.whenReady().then(() => {
 
   // ----- Running processes -----
   ipcMain.handle('processes:list', async () => apps.listProcesses());
+  ipcMain.handle('apps:installed', async () => apps.listInstalledApps());
 
   // ----- Global Strict Mode -----
   ipcMain.handle('strict:activate', (_e, opts) => {
