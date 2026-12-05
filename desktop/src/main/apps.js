@@ -163,4 +163,25 @@ async function mergeRunning(apps) {
   return [...byExe.values()].sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
 }
 
-module.exports = { listProcesses, listInstalledApps, enforce, enforceAllowOnly, killByName };
+// The flip side of the app allow-list: which REAL apps that are running right
+// now would be (or are being) closed — i.e. installed apps currently running
+// that aren't allowed and aren't essentials. Used so the user can SEE what the
+// allow-list is closing, instead of guessing. Returns [{ name, exe }].
+async function appsBlockedByAllow(allowedNames) {
+  const win = process.platform === 'win32';
+  const allowed = new Set((allowedNames || []).map(s => {
+    let x = String(s).trim().toLowerCase();
+    if (!x) return '';
+    if (win && !x.endsWith('.exe')) x += '.exe';
+    if (!win) x = x.replace(/\.app$/i, '');
+    return x;
+  }).filter(Boolean));
+  const running = new Set((await listProcesses()).map(s => s.toLowerCase()));
+  // listInstalledApps already drops essentials + StrictBlocker itself.
+  const installed = await listInstalledApps();
+  return installed
+    .filter(a => running.has(a.exe.toLowerCase()) && !allowed.has(a.exe.toLowerCase()))
+    .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
+}
+
+module.exports = { listProcesses, listInstalledApps, appsBlockedByAllow, enforce, enforceAllowOnly, killByName };

@@ -613,7 +613,82 @@ function renderFilter(){
   $('appHint').textContent = af.enabled
     ? 'On: only the apps above can run — everything else is closed on sight (StrictBlocker must stay open).'
     : 'Off: apps run normally (only your block lists apply).';
+
+  updateBlockedViews();
 }
+
+// Friendly names for the browsers the web filter closes.
+const BLOCKED_BROWSER_NAMES = {
+  'firefox.exe':'Firefox','librewolf.exe':'LibreWolf','waterfox.exe':'Waterfox','tor.exe':'Tor Browser',
+  'iexplore.exe':'Internet Explorer','orbita.exe':'GoLogin','adspower.exe':'AdsPower','adspower_global.exe':'AdsPower',
+  'sunbrowser.exe':'AdsPower','dolphin_anty.exe':'Dolphin Anty','dolphinanty.exe':'Dolphin Anty','mimic.exe':'Multilogin',
+  'stealthfox.exe':'Multilogin','incogniton.exe':'Incogniton','octo_browser.exe':'Octo Browser','octobrowser.exe':'Octo Browser',
+  'kameleo.exe':'Kameleo','kameleo.cli.exe':'Kameleo','undetectable.exe':'Undetectable','morelogin.exe':'MoreLogin',
+  'lalicat.exe':'Lalicat','vmlogin.exe':'VMLogin','mullvadbrowser.exe':'Mullvad Browser','epic.exe':'Epic',
+  'maxthon.exe':'Maxthon','palemoon.exe':'Pale Moon','basilisk.exe':'Basilisk','safari':'Safari'
+};
+function browserLabel(tok){ return BLOCKED_BROWSER_NAMES[tok] || tok.replace(/\.exe$/i,''); }
+
+// "What's blocked" flip-side on the allow-list cards. Live (polled).
+let blockedBusy=false;
+async function updateBlockedViews(){
+  if(!api.filtersBlocked || blockedBusy) return;
+  blockedBusy=true;
+  try{
+    const af=state.appFilter||{enabled:false, allowedApps:[]};
+    const wf=state.webFilter||{enabled:false, allowedSites:[]};
+    const allowedApps=(af.allowedApps||[]);
+    const r=await api.filtersBlocked(allowedApps);
+
+    // --- App allow-list flip side ---
+    const appBox=$('appBlockedBox');
+    const showApp = af.enabled || allowedApps.length>0;
+    appBox.classList.toggle('hidden', !showApp);
+    if(showApp){
+      $('appBlockedTitle').textContent = af.enabled
+        ? 'What\'s being closed right now'
+        : 'If you turn this on now, these open apps would be closed';
+      const list=$('appBlockedList'); list.innerHTML='';
+      const blocked=r.appsBlocked||[];
+      if(!blocked.length){
+        const s=document.createElement('span'); s.className='muted';
+        s.textContent = af.enabled ? 'Nothing to close — only allowed apps are open.' : 'None of your open apps would be closed right now.';
+        list.appendChild(s);
+      } else {
+        blocked.forEach(a=>{
+          const el=document.createElement('span'); el.className='chip-blocked';
+          el.textContent=a.name; el.title=a.exe; list.appendChild(el);
+        });
+      }
+    }
+
+    // --- Web allow-list flip side ---
+    const webBox=$('webBlockedBox');
+    const showWeb = wf.enabled || (wf.allowedSites||[]).length>0;
+    webBox.classList.toggle('hidden', !showWeb);
+    if(showWeb){
+      const n=(wf.allowedSites||[]).length;
+      $('webBlockedSummary').textContent =
+        (wf.enabled ? 'Blocked now: ' : 'Would be blocked: ') +
+        'every website except the '+n+' allowed '+(n===1?'site':'sites')+' above. '+
+        'Non-Chromium and anti-detect browsers are closed so the filter can\'t be skipped.';
+      const bb=$('webBlockedBrowsers'); bb.innerHTML='';
+      const browsers=r.webBrowsers||[];
+      if(browsers.length){
+        const lead=document.createElement('span'); lead.className='muted'; lead.style.width='100%';
+        lead.textContent = (wf.enabled?'Closing now:':'Open now and would be closed:');
+        bb.appendChild(lead);
+        browsers.forEach(tok=>{
+          const el=document.createElement('span'); el.className='chip-blocked';
+          el.textContent=browserLabel(tok); el.title=tok; bb.appendChild(el);
+        });
+      }
+    }
+  }catch(e){ /* best-effort */ }
+  finally{ blockedBusy=false; }
+}
+// Keep the flip-side lists fresh while the window is open.
+if(typeof window!=='undefined') setInterval(()=>{ try{ updateBlockedViews(); }catch(e){} }, 4000);
 $('adultToggle').onchange=async(e)=>{ const r=await api.setAdultFilter(e.target.checked); if(r.error){alert(r.error);e.target.checked=!e.target.checked;} else state=r; renderFilter(); };
 $('webToggle').onchange=async(e)=>{
   const sites=$('allowedSites').value.split('\n').map(s=>s.trim()).filter(Boolean);

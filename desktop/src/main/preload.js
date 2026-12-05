@@ -9,6 +9,7 @@ contextBridge.exposeInMainWorld('api', {
   toggleList: (id, enabled) => ipcRenderer.invoke('lists:toggle', { id, enabled }),
   listProcesses: () => ipcRenderer.invoke('processes:list'),
   listInstalledApps: () => ipcRenderer.invoke('apps:installed'),
+  filtersBlocked: (allowedApps) => ipcRenderer.invoke('filters:blocked', allowedApps),
 
   // Per-list strict + its own unlock methods
   listUnlockConfig: (id, config) => ipcRenderer.invoke('list:unlock:config', { id, config }),

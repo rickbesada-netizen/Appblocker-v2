@@ -348,6 +348,21 @@ if (gotLock) app.whenReady().then(() => {
   // ----- Running processes -----
   ipcMain.handle('processes:list', async () => apps.listProcesses());
   ipcMain.handle('apps:installed', async () => apps.listInstalledApps());
+  // The "flip side" of the allow-lists: what's being closed/blocked right now,
+  // so the user can see it. appsBlocked = real apps running but not allowed;
+  // webBrowsers = running browsers the web filter closes (can't run the extension
+  // / anti-detect browsers).
+  ipcMain.handle('filters:blocked', async (_e, allowedApps) => {
+    let appsBlocked = [];
+    let webBrowsers = [];
+    try { appsBlocked = await apps.appsBlockedByAllow(allowedApps || []); } catch (e) {}
+    try {
+      const running = new Set((await apps.listProcesses()).map(s => s.toLowerCase()));
+      const closable = browserwatch.closableBrowserNames();
+      webBrowsers = [...new Set(closable.filter(b => running.has(b)))];
+    } catch (e) {}
+    return { appsBlocked, webBrowsers };
+  });
 
   // ----- Global Strict Mode -----
   ipcMain.handle('strict:activate', (_e, opts) => {

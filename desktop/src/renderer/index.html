@@ -53,6 +53,11 @@
             <textarea id="allowedSites" rows="5" placeholder="wikipedia.org&#10;gmail.com"></textarea></label>
           <button id="saveAllowed" class="btn-outline small">Save allowed sites</button>
           <p class="muted" id="webHint"></p>
+          <div id="webBlockedBox" class="blocked-box hidden">
+            <span class="blocked-title">What's blocked</span>
+            <p class="muted" id="webBlockedSummary"></p>
+            <div id="webBlockedBrowsers" class="chips"></div>
+          </div>
         </div>
       </div>
 
@@ -71,6 +76,10 @@
             <button id="saveAllowedApps" class="btn-outline small">Save allowed apps</button>
           </div>
           <p class="muted" id="appHint"></p>
+          <div id="appBlockedBox" class="blocked-box hidden">
+            <span class="blocked-title" id="appBlockedTitle">What's being closed right now</span>
+            <div id="appBlockedList" class="chips"></div>
+          </div>
         </div>
       </div>
     </section>

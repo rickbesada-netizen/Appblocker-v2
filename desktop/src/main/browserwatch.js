@@ -183,4 +183,11 @@ async function tick(store) {
   }
 }
 
-module.exports = { start, stop };
+// Browsers the web allow-list closes whenever it's active: ones that can't run
+// the companion extension, plus anti-detect / portable browsers. Lower-cased
+// tokens, for matching against the running-process list.
+function closableBrowserNames() {
+  return [...BROWSERS.unprotectable, ...VIRTUAL_BROWSERS].map(s => s.toLowerCase());
+}
+
+module.exports = { start, stop, closableBrowserNames };

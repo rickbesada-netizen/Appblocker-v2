@@ -75,6 +75,13 @@ button:disabled { opacity:.45; cursor:not-allowed; }
 .pick-name { font-size:14px; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .pick-exe { font-size:11px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 
+/* "What's blocked" flip-side panels on the allow-list cards */
+.blocked-box { margin-top:14px; padding:12px; border:1px solid var(--line); border-radius:12px; background:var(--card2); }
+.blocked-title { display:block; font-size:13px; font-weight:600; color:var(--text); margin-bottom:8px; }
+.blocked-box .chips .chip-blocked { background:rgba(220,70,70,.14); border:1px solid rgba(220,70,70,.4); color:var(--text);
+  border-radius:12px; padding:5px 10px; font-size:12px; }
+.blocked-box .muted { margin:0 0 8px; }
+
 /* Extension-missing banner */
 .ext-banner {
   background:#3a2a10; color:#f0c674; border:1px solid #7a5a1e;
